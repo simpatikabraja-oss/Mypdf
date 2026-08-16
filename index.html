@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Library - Digital Knowledge Base</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <div class="flex h-screen overflow-hidden relative">
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed md:relative z-40 w-64 h-full bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col justify-between shrink-0 transition-transform duration-300 -translate-x-full md:translate-x-0">
+      <div>
+        <!-- Brand Logo -->
+        <div class="h-16 flex items-center justify-between px-6 border-b border-slate-200 dark:border-slate-700">
+          <div class="flex items-center gap-3">
+            <div class="p-2 bg-brand-600 text-white rounded-lg">
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <span class="font-bold text-lg tracking-wide">PDF Library</span>
+          </div>
+          <button onclick="toggleSidebar()" class="md:hidden text-slate-400">
+            <i data-lucide="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-4 space-y-1 text-sm font-medium custom-scrollbar overflow-y-auto max-h-[calc(100vh-120px)]">
+          <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+          </button>
+          <button onclick="switchView('all')" id="nav-all" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50">
+            <i data-lucide="files" class="w-4 h-4"></i> Semua PDF
+          </button>
+
+          <div class="pt-4 pb-1 text-xs font-semibold text-slate-400 uppercase tracking-wider px-3">Kategori</div>
+          <button onclick="filterByCategory('Soal')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50">
+            <i data-lucide="help-circle" class="w-4 h-4"></i> Soal
+          </button>
+          <button onclick="filterByCategory('Materi')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Materi
+          </button>
+          <button onclick="filterByCategory('Presentasi')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50">
+            <i data-lucide="presentation" class="w-4 h-4"></i> Presentasi
+          </button>
+          <button onclick="filterByCategory('Rangkuman')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50">
+            <i data-lucide="file-check" class="w-4 h-4"></i> Rangkuman
+          </button>
+
+          <div class="pt-4 pb-1 text-xs font-semibold text-slate-400 uppercase tracking-wider px-3">Kelola</div>
+          <button onclick="switchView('admin')" id="nav-admin" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Admin Panel
+          </button>
+        </nav>
+      </div>
+
+      <!-- Theme Switcher -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-700">
+        <button onclick="toggleDarkMode()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/50">
+          <span class="flex items-center gap-2">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            <span id="theme-text">Dark Mode</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+      
+      <!-- Topbar -->
+      <header class="h-16 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between px-4 md:px-8 shrink-0">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar()" class="md:hidden p-2 text-slate-600 dark:text-slate-300">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+          <div class="relative w-48 md:w-96">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Cari PDF..." class="w-full pl-9 pr-4 py-2 bg-slate-100 dark:bg-slate-700 border-0 rounded-lg text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs md:text-sm text-slate-500 dark:text-slate-400">PDF Library v1.0</span>
+        </div>
+      </header>
+
+      <!-- Main Container -->
+      <main class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
+        
+        <!-- View: Dashboard -->
+        <section id="view-dashboard" class="space-y-8">
+          <!-- Hero Section -->
+          <div class="bg-gradient-to-r from-brand-600 to-brand-700 rounded-2xl p-6 md:p-8 text-white shadow-lg shadow-brand-500/10">
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight mb-2">Your Digital PDF Library</h1>
+            <p class="text-brand-100 max-w-xl text-xs md:text-sm">Akses cepat ke materi pembelajaran, soal, dan dokumen modul terstruktur.</p>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-3">
+              <div class="p-2.5 bg-blue-50 dark:bg-blue-950/50 text-brand-600 rounded-lg"><i data-lucide="files" class="w-5 h-5"></i></div>
+              <div>
+                <p class="text-[10px] font-medium text-slate-400">Total PDF</p>
+                <h3 id="stat-total-pdf" class="text-xl font-bold">0</h3>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-3">
+              <div class="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 rounded-lg"><i data-lucide="folder" class="w-5 h-5"></i></div>
+              <div>
+                <p class="text-[10px] font-medium text-slate-400">Kategori</p>
+                <h3 id="stat-total-categories" class="text-xl font-bold">0</h3>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-3">
+              <div class="p-2.5 bg-purple-50 dark:bg-purple-950/50 text-purple-600 rounded-lg"><i data-lucide="book" class="w-5 h-5"></i></div>
+              <div>
+                <p class="text-[10px] font-medium text-slate-400">Mapel</p>
+                <h3 id="stat-total-subjects" class="text-xl font-bold">0</h3>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center gap-3">
+              <div class="p-2.5 bg-amber-50 dark:bg-amber-950/50 text-amber-600 rounded-lg"><i data-lucide="eye" class="w-5 h-5"></i></div>
+              <div>
+                <p class="text-[10px] font-medium text-slate-400">Total Views</p>
+                <h3 id="stat-total-views" class="text-xl font-bold">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recently Added -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base md:text-lg font-bold">Baru Ditambahkan</h2>
+              <button onclick="switchView('all')" class="text-xs md:text-sm font-medium text-brand-600 hover:underline">Lihat Semua</button>
+            </div>
+            <div id="recent-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- View: Documents Collection -->
+        <section id="view-collection" class="space-y-6 hidden">
+          <div>
+            <h1 class="text-xl md:text-2xl font-bold">Koleksi PDF</h1>
+            <p class="text-xs md:text-sm text-slate-400">Temukan dokumen berdasarkan filter.</p>
+          </div>
+
+          <!-- Multi Filter Bar -->
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 grid grid-cols-2 md:grid-cols-5 gap-3">
+            <select id="filter-grade" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-700 border-0 rounded-lg p-2 text-xs font-medium">
+              <option value="">Semua Kelas</option>
+              <option value="X">Kelas X</option>
+              <option value="XI">Kelas XI</option>
+              <option value="XII">Kelas XII</option>
+            </select>
+            <select id="filter-category" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-700 border-0 rounded-lg p-2 text-xs font-medium">
+              <option value="">Semua Kategori</option>
+              <option value="Soal">Soal</option>
+              <option value="Materi">Materi</option>
+              <option value="Presentasi">Presentasi</option>
+              <option value="Rangkuman">Rangkuman</option>
+              <option value="Modul">Modul</option>
+            </select>
+            <select id="filter-subject" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-700 border-0 rounded-lg p-2 text-xs font-medium">
+              <option value="">Semua Mapel</option>
+              <option value="Matematika">Matematika</option>
+              <option value="Fisika">Fisika</option>
+              <option value="Kimia">Kimia</option>
+              <option value="Biologi">Biologi</option>
+              <option value="Informatika">Informatika</option>
+            </select>
+            <select id="filter-year" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-700 border-0 rounded-lg p-2 text-xs font-medium">
+              <option value="">Semua Tahun</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+            </select>
+            <button onclick="resetFilters()" class="col-span-2 md:col-span-1 px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-medium hover:bg-slate-200">Reset Filter</button>
+          </div>
+
+          <!-- Document Table -->
+          <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[600px]">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-xs font-semibold text-slate-400 uppercase">
+                    <th class="p-4">Dokumen</th>
+                    <th class="p-4">Kategori</th>
+                    <th class="p-4">Mapel</th>
+                    <th class="p-4">Kelas</th>
+                    <th class="p-4">Tahun</th>
+                    <th class="p-4">Tag</th>
+                    <th class="p-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="document-table-body" class="divide-y divide-slate-100 dark:divide-slate-700/50 text-sm">
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="p-12 text-center hidden">
+              <div class="w-12 h-12 bg-slate-100 dark:bg-slate-700 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="file-x" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-bold text-slate-700 dark:text-slate-200">Dokumen tidak ditemukan</h3>
+              <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-brand-600 text-white rounded-lg text-xs font-medium">Reset Filter</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Admin Dashboard -->
+        <section id="view-admin" class="space-y-6 max-w-3xl mx-auto hidden">
+          <div>
+            <h1 class="text-xl md:text-2xl font-bold">Admin Dashboard</h1>
+            <p class="text-xs md:text-sm text-slate-400">Tambahkan dokumen PDF baru.</p>
+          </div>
+
+          <form id="upload-form" onsubmit="handleUpload(event)" class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Judul Dokumen</label>
+              <input type="text" id="admin-title" required placeholder="Contoh: Modul Pembelajaran Polinomial" class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border-0 rounded-lg text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Kategori</label>
+                <select id="admin-category" required class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border-0 rounded-lg text-sm">
+                  <option value="Soal">Soal</option>
+                  <option value="Materi">Materi</option>
+                  <option value="Presentasi">Presentasi</option>
+                  <option value="Rangkuman">Rangkuman</option>
+                  <option value="Modul">Modul</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Mata Pelajaran</label>
+                <select id="admin-subject" required class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border-0 rounded-lg text-sm">
+                  <option value="Matematika">Matematika</option>
+                  <option value="Fisika">Fisika</option>
+                  <option value="Kimia">Kimia</option>
+                  <option value="Biologi">Biologi</option>
+                  <option value="Informatika">Informatika</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Kelas</label>
+                <select id="admin-grade" required class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border-0 rounded-lg text-sm">
+                  <option value="X">Kelas X</option>
+                  <option value="XI">Kelas XI</option>
+                  <option value="XII">Kelas XII</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Tahun</label>
+                <input type="number" id="admin-year" required value="2026" class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border-0 rounded-lg text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Lokasi File PDF</label>
+                <input type="text" id="admin-url" required placeholder="pdfs/Materi biologi.pdf" class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border-0 rounded-lg text-sm">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Tag (Pisahkan dengan koma)</label>
+              <input type="text" id="admin-tags" placeholder="Polinomial, Aljabar, UTS" class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border-0 rounded-lg text-sm">
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Deskripsi Dokumen</label>
+              <textarea id="admin-desc" rows="3" placeholder="Penjelasan singkat isi PDF..." class="w-full p-2.5 bg-slate-50 dark:bg-slate-700 border-0 rounded-lg text-sm"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-brand-600 text-white font-medium rounded-lg text-sm hover:bg-brand-700 transition">Simpan Dokumen</button>
+          </form>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail & PDF Viewer Modal -->
+  <div id="pdf-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 md:p-4 z-50 hidden">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 w-full max-w-4xl h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="p-3 md:p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2 md:gap-3 overflow-hidden">
+          <div class="p-2 bg-brand-50 text-brand-600 rounded-lg dark:bg-brand-900/30 shrink-0">
+            <i data-lucide="file" class="w-4 h-4 md:w-5 md:h-5"></i>
+          </div>
+          <div class="truncate">
+            <h3 id="modal-title" class="font-bold text-xs md:text-sm truncate">Title</h3>
+            <p id="modal-subtitle" class="text-[10px] md:text-xs text-slate-400 truncate">Category • Subject</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+          <a id="modal-open-external" href="#" target="_blank" class="px-2.5 py-1.5 bg-brand-600 text-white rounded-lg text-xs font-medium flex items-center gap-1 hover:bg-brand-700">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Buka Tab Baru</span>
+          </a>
+          <a id="modal-download" href="#" download target="_blank" class="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-medium hover:bg-slate-200 flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Download</span>
+          </a>
+          <button onclick="closeModal()" class="p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Viewer Body -->
+      <div class="flex-1 bg-slate-100 dark:bg-slate-900 relative overflow-hidden flex flex-col">
+        <iframe id="pdf-frame" class="w-full h-full border-0"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
